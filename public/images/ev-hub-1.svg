@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#070709" />
+      <stop offset="100%" stop-color="#160a0c" />
+    </linearGradient>
+    <linearGradient id="ry" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ef4444" />
+      <stop offset="100%" stop-color="#facc15" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="420" fill="url(#bg)" />
+  <g opacity="0.14" stroke="#ef4444" stroke-width="1">
+    <path d="M0 320 H800 M0 360 H800 M100 280 L20 420 M250 280 L210 420 M400 280 L400 420 M550 280 L590 420 M700 280 L780 420" />
+  </g>
+  <path d="M120 110 L680 80 L710 120 L150 150 Z" fill="#18181b" stroke="url(#ry)" stroke-width="3" />
+  <rect x="210" y="145" width="14" height="165" fill="#27272a" />
+  <rect x="570" y="125" width="14" height="185" fill="#27272a" />
+  <rect x="280" y="165" width="74" height="145" rx="12" fill="#0d0d11" stroke="#ef4444" stroke-width="3" />
+  <rect x="294" y="185" width="46" height="36" rx="6" fill="#050507" stroke="#facc15" stroke-width="2" />
+  <path d="M319 192 L310 205 H318 L314 216 L326 202 H318 Z" fill="#facc15" />
+  <path d="M354 225 C390 225 390 275 425 275" stroke="#ef4444" stroke-width="4" stroke-linecap="round" />
+  <rect x="445" y="165" width="74" height="145" rx="12" fill="#0d0d11" stroke="#facc15" stroke-width="3" />
+  <rect x="459" y="185" width="46" height="36" rx="6" fill="#050507" stroke="#ef4444" stroke-width="2" />
+  <path d="M484 192 L475 205 H483 L479 216 L491 202 H483 Z" fill="#ef4444" />
+  <ellipse cx="400" cy="316" rx="230" ry="14" fill="#ef4444" opacity="0.2" />
+  <text x="400" y="382" text-anchor="middle" fill="#a1a1aa" font-family="sans-serif" font-size="16" font-weight="700" letter-spacing="4">VOLTGO FAST CHARGE HUB • 150KW DC</text>
+</svg>

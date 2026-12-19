@@ -1,0 +1,337 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  EV_USER
+  STATION_OWNER
+  ADMIN
+}
+
+enum VehicleType {
+  TWO_WHEELER
+  THREE_WHEELER
+  FOUR_WHEELER
+  SUV_COMMERCIAL
+}
+
+enum ConnectorType {
+  CCS2
+  TYPE_2
+  CHADEMO
+  BHARAT_DC_001
+  BHARAT_AC_001
+  GBT
+}
+
+enum StationStatus {
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+enum SlotStatus {
+  AVAILABLE
+  RESERVED
+  OCCUPIED
+  MAINTENANCE
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+enum PaymentStatus {
+  CREATED
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum SupportType {
+  SUPPORT
+  EMERGENCY_ASSISTANCE
+  REPORT_STATION
+}
+
+enum SupportStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  DISMISSED
+}
+
+model User {
+  id                   String    @id @default(cuid())
+  name                 String
+  email                String    @unique
+  phone                String?
+  passwordHash         String
+  role                 UserRole  @default(EV_USER)
+  emailVerified        Boolean   @default(false)
+  emailVerifyToken     String?   @unique
+  resetPasswordToken   String?   @unique
+  resetPasswordExpires DateTime?
+  language             String    @default("en")
+  isBlocked            Boolean   @default(false)
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  vehicles        Vehicle[]
+  ownedStations   ChargingStation[] @relation("StationOwner")
+  bookings        Booking[]
+  payments        Payment[]
+  reviews         Review[]
+  favorites       Favorite[]
+  notifications   Notification[]
+  supportRequests SupportRequest[]
+
+  @@index([role])
+  @@map("Users")
+}
+
+model Vehicle {
+  id                   String        @id @default(cuid())
+  userId               String
+  make                 String
+  model                String
+  vehicleType          VehicleType
+  connectorType        ConnectorType
+  batteryCapacityKwh   Float
+  estimatedFullRangeKm Float
+  registrationNo       String?
+  isDefault            Boolean       @default(false)
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bookings Booking[]
+
+  @@index([userId])
+  @@map("Vehicles")
+}
+
+model ChargingStation {
+  id             String        @id @default(cuid())
+  ownerId        String
+  name           String
+  description    String
+  address        String
+  city           String
+  state          String
+  pinCode        String
+  latitude       Float
+  longitude      Float
+  operatingHours String        @default("24/7")
+  status         StationStatus @default(PENDING_APPROVAL)
+  isOpen         Boolean       @default(true)
+  isDemo         Boolean       @default(false)
+  images         String[]
+  amenities      String[]
+  vehicleTypes   VehicleType[]
+  avgRating      Float         @default(0)
+  totalReviews   Int           @default(0)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  owner           User                @relation("StationOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  connectors      ChargingConnector[]
+  slots           ChargingSlot[]
+  bookings        Booking[]
+  reviews         Review[]
+  favorites       Favorite[]
+  supportRequests SupportRequest[]
+
+  @@index([status, isOpen])
+  @@index([city])
+  @@index([pinCode])
+  @@index([latitude, longitude])
+  @@index([ownerId])
+  @@map("ChargingStations")
+}
+
+model ChargingConnector {
+  id             String        @id @default(cuid())
+  stationId      String
+  name           String
+  connectorType  ConnectorType
+  powerKw        Float
+  pricePerKwh    Float
+  totalPorts     Int           @default(1)
+  availablePorts Int           @default(1)
+  isOperational  Boolean       @default(true)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  station  ChargingStation @relation(fields: [stationId], references: [id], onDelete: Cascade)
+  slots    ChargingSlot[]
+  bookings Booking[]
+
+  @@index([stationId])
+  @@index([connectorType])
+  @@map("ChargingConnectors")
+}
+
+model ChargingSlot {
+  id          String     @id @default(cuid())
+  stationId   String
+  connectorId String
+  slotDate    String
+  startTime   String
+  endTime     String
+  portNumber  Int        @default(1)
+  status      SlotStatus @default(AVAILABLE)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  station   ChargingStation   @relation(fields: [stationId], references: [id], onDelete: Cascade)
+  connector ChargingConnector @relation(fields: [connectorId], references: [id], onDelete: Cascade)
+
+  @@unique([connectorId, slotDate, startTime, portNumber])
+  @@index([stationId, slotDate])
+  @@map("ChargingSlots")
+}
+
+model Booking {
+  id                 String        @id @default(cuid())
+  bookingCode        String        @unique
+  userId             String
+  stationId          String
+  connectorId        String
+  vehicleId          String?
+  vehicleLabel       String
+  vehicleNumber      String?
+  connectorType      ConnectorType
+  slotDate           String
+  startTime          String
+  endTime            String
+  portNumber         Int           @default(1)
+  activeLockKey      String?       @unique
+  estimatedKwh       Float
+  pricePerKwh        Float
+  energyAmount       Float
+  platformFee        Float
+  gstAmount          Float
+  totalAmount        Float
+  status             BookingStatus @default(PENDING)
+  cancellationReason String?
+  cancelledAt        DateTime?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  station   ChargingStation   @relation(fields: [stationId], references: [id], onDelete: Cascade)
+  connector ChargingConnector @relation(fields: [connectorId], references: [id], onDelete: Cascade)
+  vehicle   Vehicle?          @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+  payment   Payment?
+
+  @@index([userId, status])
+  @@index([stationId, slotDate])
+  @@map("Bookings")
+}
+
+model Payment {
+  id                String        @id @default(cuid())
+  bookingId         String        @unique
+  userId            String
+  amount            Float
+  currency          String        @default("INR")
+  provider          String        @default("RAZORPAY")
+  razorpayOrderId   String?       @unique
+  razorpayPaymentId String?       @unique
+  razorpaySignature String?
+  status            PaymentStatus @default(CREATED)
+  receiptNumber     String        @unique
+  failureReason     String?
+  verifiedAt        DateTime?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@map("Payments")
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  userId    String
+  stationId String
+  rating    Int
+  comment   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user    User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  station ChargingStation @relation(fields: [stationId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, stationId])
+  @@index([stationId])
+  @@map("Reviews")
+}
+
+model Favorite {
+  id        String   @id @default(cuid())
+  userId    String
+  stationId String
+  createdAt DateTime @default(now())
+
+  user    User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  station ChargingStation @relation(fields: [stationId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, stationId])
+  @@index([userId])
+  @@map("Favorites")
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  message   String
+  type      String   @default("SYSTEM")
+  isRead    Boolean  @default(false)
+  link      String?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead])
+  @@map("Notifications")
+}
+
+model SupportRequest {
+  id               String        @id @default(cuid())
+  userId           String?
+  stationId        String?
+  name             String
+  email            String
+  phone            String?
+  type             SupportType   @default(SUPPORT)
+  subject          String
+  message          String
+  latitude         Float?
+  longitude        Float?
+  batteryPercent   Int?
+  estimatedRangeKm Float?
+  status           SupportStatus @default(OPEN)
+  adminNotes       String?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  user    User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+  station ChargingStation? @relation(fields: [stationId], references: [id], onDelete: SetNull)
+
+  @@index([type, status])
+  @@map("SupportRequests")
+}

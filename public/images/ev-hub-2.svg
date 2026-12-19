@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" fill="none">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="800" y2="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#060608" />
+      <stop offset="100%" stop-color="#191307" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="420" fill="url(#bg2)" />
+  <circle cx="400" cy="190" r="130" stroke="#facc15" stroke-opacity="0.25" stroke-width="2" stroke-dasharray="8 8" />
+  <circle cx="400" cy="190" r="95" stroke="#ef4444" stroke-opacity="0.4" stroke-width="2" />
+  <rect x="345" y="105" width="110" height="190" rx="18" fill="#101014" stroke="#ef4444" stroke-width="3" />
+  <rect x="365" y="128" width="70" height="52" rx="8" fill="#050507" stroke="#facc15" stroke-width="2" />
+  <path d="M404 136 L392 156 H402 L396 172 L414 150 H404 Z" fill="#facc15" />
+  <rect x="368" y="205" width="64" height="12" rx="6" fill="#ef4444" opacity="0.85" />
+  <rect x="368" y="228" width="44" height="8" rx="4" fill="#facc15" opacity="0.7" />
+  <text x="400" y="375" text-anchor="middle" fill="#a1a1aa" font-family="sans-serif" font-size="16" font-weight="700" letter-spacing="4">CCS2 &amp; TYPE-2 CHARGING BAY</text>
+</svg>
